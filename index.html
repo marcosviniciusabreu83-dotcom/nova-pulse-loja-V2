@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Pulse Loja V2</title>
+  <style>
+    :root{
+      --bg:#050816;
+      --panel:#0b1020cc;
+      --panel-solid:#0b1020;
+      --soft:#121a31;
+      --line:rgba(255,255,255,.09);
+      --text:#eef2ff;
+      --muted:#9aa5c3;
+      --blue:#3b82f6;
+      --blue2:#2563eb;
+      --violet:#7c3aed;
+      --cyan:#22d3ee;
+      --green:#22c55e;
+      --yellow:#fde047;
+      --red:#ef4444;
+      --shadow:0 18px 60px rgba(0,0,0,.38);
+      --radius:26px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+    body{min-height:100vh;overflow-x:hidden}
+    a{text-decoration:none;color:inherit}
+    button,input{font:inherit}
+    .bgfx,.bgfx:before,.bgfx:after{position:fixed;inset:0;pointer-events:none}
+    .bgfx{background:
+      radial-gradient(circle at 10% 10%, rgba(59,130,246,.16), transparent 28%),
+      radial-gradient(circle at 90% 12%, rgba(124,58,237,.16), transparent 28%),
+      radial-gradient(circle at 25% 88%, rgba(34,211,238,.10), transparent 24%),
+      linear-gradient(180deg,#050816,#070b16 35%,#090d19 100%);
+      z-index:0;
+    }
+    .bgfx:before{content:"";background-image:
+      linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size:40px 40px;opacity:.14;mask-image:radial-gradient(circle at center, black, transparent 75%)}
+    .bgfx:after{content:"";background:
+      radial-gradient(circle at 50% 0%, rgba(59,130,246,.12), transparent 25%),
+      radial-gradient(circle at 50% 100%, rgba(124,58,237,.10), transparent 30%);
+      filter:blur(18px);animation:floatGlow 12s ease-in-out infinite alternate}
+    @keyframes floatGlow{from{transform:translateY(-12px)}to{transform:translateY(12px)}}
+    .wrap{position:relative;z-index:1}
+    .topbar{position:sticky;top:0;z-index:30;background:rgba(5,8,22,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .promo{display:none;padding:11px 16px;text-align:center;background:var(--yellow);color:#dc2626;font-weight:900;letter-spacing:.25em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.18)}
+    .nav{max-width:1240px;margin:0 auto;padding:16px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:50px;height:50px;border-radius:18px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-size:24px;box-shadow:0 10px 35px rgba(37,99,235,.35)}
+    .brand h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1;font-weight:950;background:linear-gradient(90deg,#fff,#bcd8ff,#d7c4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .brand small{display:block;margin-top:5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3em;font-size:10px}
+    .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .btn{border:none;border-radius:18px;padding:12px 16px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:.22s transform,.22s opacity,.22s background;display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line)}
+    .btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.1)}
+    .btn.primary{background:linear-gradient(90deg,var(--blue),var(--violet));box-shadow:0 10px 28px rgba(37,99,235,.22)}
+    .btn.green{background:linear-gradient(90deg,#16a34a,#10b981)}
+    .btn.blue{background:#2563eb}
+    .btn.violet{background:#7c3aed}
+    .btn.warn{background:#334155}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .count{min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--violet));display:inline-grid;place-items:center;font-size:12px;font-weight:800}
+    .userbox{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:20px}
+    .avatar{width:42px;height:42px;border-radius:14px;object-fit:cover;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-weight:900}
+    .hero{max-width:1240px;margin:0 auto;padding:26px 20px 8px}
+    .heroCard{position:relative;overflow:hidden;border-radius:34px;border:1px solid var(--line);padding:34px;background:linear-gradient(135deg,rgba(2,6,23,.88),rgba(12,24,55,.74),rgba(40,12,72,.62));box-shadow:0 0 60px rgba(37,99,235,.12), var(--shadow)}
+    .heroGrid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}
+    .tag{display:inline-block;margin-bottom:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(96,165,250,.25);background:rgba(59,130,246,.12);color:#c7ddff;font-weight:700;font-size:13px}
+    .hero h2{margin:0;font-size:clamp(34px,5vw,58px);line-height:1.05;font-weight:950}
+    .hero h2 span{background:linear-gradient(90deg,#c6e2ff,#d9c9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{color:#c7d2fe;max-width:760px;font-size:17px}
+    .chips,.stats{display:grid;gap:12px}
+    .chips{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+    .chip,.stat{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:24px;padding:16px}
+    .stat small{color:var(--muted)}
+    .stat b{display:block;margin-top:10px;font-size:34px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .products{max-width:1240px;margin:0 auto;padding:14px 20px 70px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+    .card{position:relative;border:1px solid var(--line);background:rgba(6,10,26,.78);backdrop-filter:blur(16px);border-radius:32px;overflow:hidden;box-shadow:var(--shadow);transition:transform .22s ease, border-color .22s ease}
+    .card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.18)}
+    .sold{position:absolute;top:16px;left:16px;z-index:2;background:var(--red);padding:8px 12px;border-radius:999px;font-weight:900;font-size:11px;letter-spacing:.2em}
+    .cover{height:220px;position:relative;overflow:hidden}
+    .cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+    .card:hover .cover img{transform:scale(1.06)}
+    .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,.95), rgba(2,6,23,.1) 45%, transparent)}
+    .content{padding:18px}
+    .titleRow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .iconBox{width:40px;height:40px;border-radius:14px;background:linear-gradient(90deg,var(--blue),var(--violet));display:grid;place-items:center;font-size:17px}
+    .title h3{margin:0;font-size:24px}
+    .desc{margin:8px 0 0;color:var(--muted);font-size:14px}
+    .priceBox{margin-top:16px;padding:14px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:flex;justify-content:space-between;gap:8px;align-items:end}
+    .label{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#7381a8}
+    .price{font-size:30px;font-weight:950}
+    .strike{font-size:15px;color:#64748b;text-decoration:line-through;margin-left:8px}
+    .stock{font-size:24px;font-weight:900;color:var(--cyan)}
+    .card .btn{width:100%;margin-top:16px;justify-content:center;font-weight:800}
+    .discord{position:fixed;right:18px;bottom:18px;z-index:30;padding:14px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(6,10,26,.88);display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+    .toast{position:fixed;right:16px;top:16px;z-index:80;max-width:min(92vw,390px);padding:16px;border-radius:24px;border:1px solid var(--line);background:rgba(6,10,26,.96);box-shadow:var(--shadow);display:none}
+    .toast.show{display:block;animation:pop .22s ease}
+    @keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+    .overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+    .overlay.show{display:flex}
+    .modal{width:min(100%,560px);max-height:84vh;overflow:auto;border-radius:30px;border:1px solid var(--line);background:rgba(8,12,28,.96);box-shadow:var(--shadow)}
+    .modal.wide{width:min(100%,1120px)}
+    .modalHead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(10,20,60,.8),rgba(30,20,60,.6))}
+    .modalHead h3{margin:0;font-size:22px}
+    .close{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;cursor:pointer}
+    .modalBody{padding:20px}
+    .stack{display:grid;gap:14px}
+    .field label{display:block;margin-bottom:8px;color:#cbd5e1;font-size:14px}
+    .input,.select{width:100%;padding:13px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;outline:none}
+    .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .row{display:flex;align-items:center;gap:12px}
+    .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .panel{border:1px solid var(--line);background:rgba(255,255,255,.05);padding:16px;border-radius:24px}
+    .muted{color:var(--muted)}
+    .empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:24px;background:rgba(255,255,255,.04)}
+    .cartItem,.order,.coupon,.adminmail,.productAdmin{border:1px solid var(--line);background:rgba(6,10,26,.66);border-radius:24px;padding:14px}
+    .cartItem{display:flex;gap:14px;align-items:center}
+    .cartItem img{width:98px;height:74px;border-radius:18px;object-fit:cover}
+    .removeBtn{width:42px;height:42px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;cursor:pointer}
+    .terms{display:flex;gap:12px;align-items:flex-start}
+    .totalLine{display:flex;justify-content:space-between;align-items:center;color:#cbd5e1;margin-top:8px}
+    .totalLine.big{font-size:24px;font-weight:950;color:#fff;margin-top:16px}
+    .pix{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px;border-radius:18px;background:rgba(2,6,23,.8);flex:1}
+    .badge{display:inline-flex;padding:7px 12px;border-radius:999px;font-weight:900;font-size:12px}
+    .badge.yellow{background:#eab308;color:#111827}
+    .badge.green{background:#22c55e;color:#052e16}
+    .switch{position:relative;width:58px;height:32px;background:#334155;border-radius:999px;cursor:pointer;border:1px solid var(--line)}
+    .switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.2s}
+    .switch.on{background:linear-gradient(90deg,var(--blue),var(--violet))}
+    .switch.on i{left:29px}
+    .warning{padding:16px;border-radius:22px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.22)}
+    .good{padding:16px;border-radius:22px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.22)}
+    .notice{padding:16px;border-radius:22px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.2)}
+    .tiny{font-size:12px}
+    @media (max-width: 1020px){
+      .heroGrid,.products,.grid3{grid-template-columns:1fr}
+      .chips,.stats{grid-template-columns:1fr 1fr}
+      .modal.wide{width:min(100%,860px)}
+    }
+    @media (max-width: 760px){
+      .nav,.hero,.products{padding-left:14px;padding-right:14px}
+      .actions{width:100%}
+      .heroCard{padding:22px}
+      .chips,.stats,.grid2{grid-template-columns:1fr}
+      .products{grid-template-columns:1fr}
+      .brand small{letter-spacing:.22em}
+      .cartItem{align-items:flex-start}
+      .between{align-items:flex-start;flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="bgfx"></div>
+  <div class="wrap">
+    <header class="topbar">
+      <div id="promoBar" class="promo"></div>
+      <div class="nav">
+        <div class="brand">
+          <div class="logo">🎮</div>
+          <div>
+            <h1>Nova Pulse Loja</h1>
+            <small>V2 • gaming store experience</small>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="openModal('ordersModal')">Pedidos</button>
+          <button class="btn" onclick="openCart()">Carrinho <span id="cartCount" class="count">0</span></button>
+          <button class="btn" onclick="openModal('adminModal')">ADM</button>
+          <div id="authArea"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="heroCard">
+        <div class="heroGrid">
+          <div>
+            <span class="tag">Loja oficial • estilo gamer</span>
+            <h2>VIPs, famílias e vantagens insanas em uma vitrine <span>absurdamente bonita</span></h2>
+            <p>Entre com sua conta, escolha seu pacote, use cupons, pague via Pix e acompanhe seus pedidos processando e confirmados sem sair da Nova Pulse.</p>
+            <div class="chips">
+              <div class="chip">1 item de cada por carrinho</div>
+              <div class="chip">Login com nick, Gmail e senha</div>
+              <div class="chip">Cupons + promo global + painel ADM</div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><small>Itens na loja</small><b id="statItems">0</b></div>
+            <div class="stat"><small>Pedidos feitos</small><b id="statOrders">0</b></div>
+            <div class="stat"><small>Cupons</small><b id="statCoupons">0</b></div>
+            <div class="stat"><small>Admins</small><b id="statAdmins">0</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="products" class="products"></main>
+
+    <a class="discord" href="https://discord.gg/GCeFeN8s" target="_blank" rel="noreferrer">💬 Discord</a>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="authModal" class="overlay">
+    <div class="modal">
+      <div class="modalHead"><h3 id="authTitle">Entrar na conta</h3><button class="close" onclick="closeModal('authModal')">✕</button></div>
+      <div class="modalBody stack">
+        <div class="field"><label>Nick</label><input id="authNick" class="input" placeholder="Seu nick" /></div>
+        <div class="field"><label>Gmail</label><input id="authEmail" class="input" placeholder="seuemail@gmail.com" /></div>
+        <div class="field"><label>Senha</label><input id="authPassword" type="password" class="input" placeholder="Sua senha" /></div>
+        <div class="field"><label>Foto de perfil (URL)</label><input id="authAvatar" class="input" placeholder="https://..." /></div>
+        <div class="grid2">
+          <button class="btn blue" onclick="handleLogin()">Entrar</button>
+          <button class="btn violet" onclick="handleRegister()">Criar conta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartModal" class="overlay">
+    <div class="modal">
+      <div class="modalHead"><h3>Seu carrinho</h3><button class="close" onclick="closeModal('cartModal')">✕</button></div>
+      <div class="modalBody stack">
+        <div id="cartList"></div>
+        <div class="panel">
+          <label>Cupom</label>
+          <div class="row" style="margin-top:10px">
+            <input id="couponInput" class="input" placeholder="Digite seu cupom" />
+            <button class="btn violet" onclick="applyCoupon()">Aplicar</button>
+          </div>
+          <div id="appliedCouponInfo" class="tiny muted" style="margin-top:10px"></div>
+        </div>
+        <label class="panel terms"><input id="termsCheck" type="checkbox" style="margin-top:4px" /> <span>Aceito os termos de compra e entendo que preciso guardar print do pedido, da confirmação e do comprovante para abrir ticket no Discord.</span></label>
+        <div class="panel">
+          <div class="totalLine"><span>Subtotal</span><span id="subtotalValue">R$ 0,00</span></div>
+          <div class="totalLine"><span>Desconto cupom</span><span id="couponValue">- R$ 0,00</span></div>
+          <div class="totalLine big"><span>Total</span><span id="totalValue">R$ 0,00</span></div>
+        </div>
+        <button id="checkoutBtn" class="btn primary" style="justify-content:center" onclick="proceedCheckout()">Prosseguir compra</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="overlay">
+    <div class="modal">
+      <div class="modalHead"><h3>Pagamento via Pix</h3><button class="close" onclick="closeModal('paymentModal')">✕</button></div>
+      <div class="modalBody stack">
+        <div class="panel">
+          <div class="label">Chave Pix</div>
+          <div class="row" style="margin-top:10px">
+            <div class="pix">11 98720-5337</div>
+            <button class="btn blue" onclick="copyPix()">Copiar</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="between">
+            <div>
+              <div class="muted">Status</div>
+              <div id="paymentStatus" style="font-size:32px;font-weight:950;color:#fde047">Processando</div>
+            </div>
+            <div class="panel" style="padding:12px 16px;background:rgba(2,6,23,.7)">⏱️ <span id="paymentTimer">01:20</span></div>
+          </div>
+          <button class="btn warn" style="margin-top:14px;width:100%;justify-content:center">Já paguei</button>
+        </div>
+        <div class="good">
+          <b>Instruções</b>
+          <div style="margin-top:8px;display:grid;gap:8px;color:#d1fae5">
+            <span>• Tire print da compra e do pedido.</span>
+            <span>• Pegue o comprovante do pagamento.</span>
+            <span>• Abra um ticket no servidor do Discord para receber a recompensa.</span>
+          </div>
+        </div>
+        <button class="btn green" style="justify-content:center" onclick="finishPayment()">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ordersModal" class="overlay">
+    <div class="modal">
+      <div class="modalHead"><h3>Seus pedidos</h3><button class="close" onclick="closeModal('ordersModal')">✕</button></div>
+      <div class="modalBody stack">
+        <div class="notice">Tire print dos pedidos, da confirmação e do comprovante para enviar no ticket do Discord.</div>
+        <div>
+          <h4>Pedidos processando</h4>
+          <div id="processingOrders" class="stack"></div>
+        </div>
+        <div>
+          <h4>Pedidos confirmados</h4>
+          <div id="confirmedOrders" class="stack"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminModal" class="overlay">
+    <div class="modal wide">
+      <div class="modalHead"><h3>Painel ADM</h3><button class="close" onclick="closeModal('adminModal')">✕</button></div>
+      <div class="modalBody" id="adminBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const LS_KEYS = {
+      users: 'novaPulseUsersV2',
+      session: 'novaPulseSessionV2',
+      settings: 'novaPulseSettingsV2',
+      orders: 'novaPulseOrdersV2',
+      coupons: 'novaPulseCouponsV2'
+    };
+    const DEFAULT_ADMIN = 'marcosvinicius.abreu83@gmail.com';
+    const PIX_KEY = '11 98720-5337';
+
+    const productArt = {
+      vip: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#312e81"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="800" height="500" rx="36" fill="#09090f"/><rect x="20" y="20" width="760" height="460" rx="28" fill="url(#g)" opacity=".95"/><circle cx="160" cy="120" r="78" fill="#60a5fa" opacity=".18"/><circle cx="630" cy="360" r="110" fill="#a855f7" opacity=".18"/><text x="60" y="170" font-family="Arial" font-size="52" fill="white" font-weight="700">VIP</text><text x="60" y="230" font-family="Arial" font-size="26" fill="#dbeafe">Acesso exclusivo com estilo gamer</text><polygon points="620,100 655,175 735,185 675,240 690,320 620,280 550,320 565,240 505,185 585,175" fill="#fff" opacity=".95"/></svg>`)}`,
+      supremo: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#4c1d95"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="800" height="500" rx="36" fill="#09090f"/><rect x="20" y="20" width="760" height="460" rx="28" fill="url(#g)"/><path d="M0 420 Q200 320 400 420 T800 420 V500 H0Z" fill="#0f172a" opacity=".45"/><text x="60" y="155" font-family="Arial" font-size="42" fill="white" font-weight="700">VIP SUPREMO</text><text x="60" y="220" font-family="Arial" font-size="26" fill="#ede9fe">Benefícios avançados e destaque máximo</text><circle cx="650" cy="170" r="90" fill="#fff" opacity=".15"/><path d="M610 225 L650 95 L690 225 Z" fill="#fff"/><rect x="618" y="220" width="64" height="24" rx="8" fill="#fff"/></svg>`)}`,
+      premium: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#0f172a"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="800" height="500" rx="36" fill="#050816"/><rect x="20" y="20" width="760" height="460" rx="28" fill="url(#g)"/><text x="60" y="160" font-family="Arial" font-size="48" fill="white" font-weight="700">PREMIUM</text><text x="60" y="220" font-family="Arial" font-size="26" fill="#bfdbfe">Pacote refinado para quem quer mais</text><rect x="520" y="110" width="170" height="170" rx="32" fill="#111827" opacity=".65"/><path d="M570 170 h70 v50 h-70z" fill="#93c5fd"/><path d="M555 170 l20 -35 h60 l20 35" fill="#dbeafe"/><circle cx="605" cy="195" r="12" fill="#1d4ed8"/><circle cx="605" cy="195" r="5" fill="#fff"/></svg>`)}`,
+      real: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#1e1b4b"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><rect width="800" height="500" rx="36" fill="#09090f"/><rect x="20" y="20" width="760" height="460" rx="28" fill="url(#g)"/><text x="60" y="155" font-family="Arial" font-size="42" fill="white" font-weight="700">FAMÍLIA REAL</text><text x="60" y="220" font-family="Arial" font-size="26" fill="#dbeafe">Prestígio, presença e moral no topo</text><circle cx="640" cy="180" r="90" fill="#f8fafc" opacity=".14"/><path d="M570 250 l30 -100 45 60 45 -60 30 100 z" fill="#fef3c7"/><circle cx="600" cy="145" r="12" fill="#fde68a"/><circle cx="645" cy="130" r="12" fill="#fde68a"/><circle cx="690" cy="145" r="12" fill="#fde68a"/></svg>`)}`,
+      shark: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#0c4a6e"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="800" height="500" rx="36" fill="#020617"/><rect x="20" y="20" width="760" height="460" rx="28" fill="url(#g)"/><text x="60" y="155" font-family="Arial" font-size="42" fill="white" font-weight="700">FAMÍLIA SHARK</text><text x="60" y="220" font-family="Arial" font-size="26" fill="#cffafe">Poder agressivo e presença insana</text><path d="M540 250 q70 -90 170 -60 q-45 20 -40 50 q5 30 40 50 q-105 30 -170 -40 l-45 20 20 -35 -20 -35 z" fill="#e0f2fe" opacity=".92"/><circle cx="645" cy="225" r="7" fill="#0f172a"/></svg>`)}`,
+    };
+
+    const initialProducts = [
+      { id: 'vip', name: 'VIP', icon: '👑', price: 0, stock: 10, image: productArt.vip, desc: 'Benefícios exclusivos para elevar sua gameplay.' },
+      { id: 'supremo', name: 'VIP Supremo', icon: '💎', price: 0, stock: 8, image: productArt.supremo, desc: 'Nível máximo para quem quer destaque total.' },
+      { id: 'premium', name: 'Premium', icon: '⚡', price: 0, stock: 7, image: productArt.premium, desc: 'Pacote premium com vibe competitiva.' },
+      { id: 'real', name: 'Família Real', icon: '👥', price: 0, stock: 5, image: productArt.real, desc: 'Grupo lendário para presença de respeito.' },
+      { id: 'shark', name: 'Família Shark', icon: '🦈', price: 0, stock: 6, image: productArt.shark, desc: 'Estilo dominante com energia agressiva.' },
+    ];
+
+    const defaultSettings = {
+      products: initialProducts,
+      admins: [DEFAULT_ADMIN],
+      discounts: {},
+      superPromo: { active: false, percentOff: 50, endsAt: '' }
+    };
+    const defaultCoupons = [
+      { code: 'PULSE10', percent: 10, active: true },
+      { code: 'GAMER20', percent: 20, active: false }
+    ];
+
+    let users = load(LS_KEYS.users, []);
+    let session = load(LS_KEYS.session, null);
+    let settings = load(LS_KEYS.settings, defaultSettings);
+    let orders = load(LS_KEYS.orders, []);
+    let coupons = load(LS_KEYS.coupons, defaultCoupons);
+    if (!settings.admins.includes(DEFAULT_ADMIN)) settings.admins.push(DEFAULT_ADMIN);
+    saveAll();
+
+    let cart = [];
+    let appliedCoupon = null;
+    let paymentSeconds = 80;
+    let paymentInterval = null;
+
+    function load(key, fallback){ try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } }
+    function save(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
+    function saveAll(){ save(LS_KEYS.users, users); save(LS_KEYS.session, session); save(LS_KEYS.settings, settings); save(LS_KEYS.orders, orders); save(LS_KEYS.coupons, coupons); }
+    function money(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency', currency:'BRL'}); }
+    function getCurrentUser(){ return users.find(u => u.email === session?.email) || null; }
+    function isAdmin(){ const user = getCurrentUser(); return !!user && settings.admins.includes(user.email.toLowerCase()); }
+    function enrichedProducts(){
+      return settings.products.map(p => {
+        const itemDiscount = Number(settings.discounts?.[p.id] || 0);
+        const promoDiscount = settings.superPromo.active ? Number(settings.superPromo.percentOff || 0) : 0;
+        let final = Number(p.price || 0);
+        if (promoDiscount > 0) final *= 1 - promoDiscount / 100;
+        if (itemDiscount > 0) final *= 1 - itemDiscount / 100;
+        return { ...p, finalPrice: Math.max(0, Number(final.toFixed(2))), soldOut: Number(p.stock) <= 0 };
+      });
+    }
+    function remaining(sec){ const m = Math.floor(sec/60); const s = sec%60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+    function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 3200); }
+    function openModal(id){ document.getElementById(id).classList.add('show'); if(id === 'ordersModal') renderOrders(); if(id === 'adminModal') renderAdmin(); }
+    function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+    function openCart(){ renderCart(); openModal('cartModal'); }
+
+    function renderAuthArea(){
+      const box = document.getElementById('authArea');
+      const user = getCurrentUser();
+      if (!user){
+        box.innerHTML = `<button class="btn primary" onclick="openModal('authModal')">Entrar</button>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="userbox">
+          ${user.avatar ? `<img src="${escapeHtml(user.avatar)}" class="avatar" alt="${escapeHtml(user.nick)}">` : `<div class="avatar">${escapeHtml((user.nick||'?').slice(0,1).toUpperCase())}</div>`}
+          <div>
+            <div style="font-weight:800">${escapeHtml(user.nick)}</div>
+            <div class="tiny muted">${escapeHtml(user.email)}</div>
+          </div>
+          <button class="btn" onclick="logout()">Sair</button>
+        </div>`;
+      }
+    function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function renderStats(){
+      document.getElementById('statItems').textContent = settings.products.length;
+      document.getElementById('statOrders').textContent = orders.length;
+      document.getElementById('statCoupons').textContent = coupons.length;
+      document.getElementById('statAdmins').textContent = settings.admins.length;
+      document.getElementById('cartCount').textContent = cart.length;
+    }
+
+    function renderPromo(){
+      const bar = document.getElementById('promoBar');
+      if(settings.superPromo.active){
+        let suffix = '';
+        if(settings.superPromo.endsAt){
+          const diff = Math.max(0, Math.floor((new Date(settings.superPromo.endsAt).getTime() - Date.now()) / 1000));
+          suffix = diff > 0 ? ` • acaba em ${remaining(diff)}` : '';
+          if(diff <= 0){ settings.superPromo.active = false; settings.superPromo.endsAt = ''; saveAll(); }
+        }
+      }
+      if(settings.superPromo.active){
+        const diff = settings.superPromo.endsAt ? Math.max(0, Math.floor((new Date(settings.superPromo.endsAt).getTime() - Date.now()) / 1000)) : 0;
+        bar.style.display = 'block';
+        bar.textContent = `SUPER PROMOÇÃO — tudo pela metade do preço${diff ? ' • acaba em ' + remaining(diff) : ''}`;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    function renderProducts(){
+      const el = document.getElementById('products');
+      el.innerHTML = enrichedProducts().map(p => `
+        <div class="card">
+          ${p.soldOut ? `<div class="sold">ESGOTADO</div>` : ''}
+          <div class="cover"><img src="${p.image}" alt="${p.name}"></div>
+          <div class="content">
+            <div class="titleRow">
+              <div class="title">
+                <div class="row"><div class="iconBox">${p.icon}</div><h3>${p.name}</h3></div>
+                <div class="desc">${p.desc}</div>
+              </div>
+            </div>
+            <div class="priceBox">
+              <div>
+                <div class="label">Preço</div>
+                <div class="price">${money(p.finalPrice)}${(settings.superPromo.active || Number(settings.discounts?.[p.id]||0)>0) ? `<span class="strike">${money(p.price)}</span>`:''}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="label">Estoque</div>
+                <div class="stock">${p.stock}</div>
+              </div>
+            </div>
+            <button class="btn primary" onclick="addToCart('${p.id}')" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? 'Indisponível' : cart.includes(p.id) ? 'Já está no carrinho' : 'Adicionar ao carrinho'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id){
+      const p = enrichedProducts().find(x => x.id === id);
+      if(!p) return;
+      if(p.soldOut) return toast('Esse item está esgotado no momento.');
+      if(cart.includes(id)) return toast('Só pode 1 unidade de cada item no carrinho.');
+      cart.push(id); renderAll(); toast(`${p.name} adicionado ao carrinho.`);
+    }
+    function removeFromCart(id){ cart = cart.filter(x => x !== id); renderAll(); renderCart(); toast('Item removido do carrinho.'); }
+    function applyCoupon(){
+      const value = document.getElementById('couponInput').value.trim().toLowerCase();
+      const found = coupons.find(c => c.code.toLowerCase() === value && c.active);
+      if(!found){ appliedCoupon = null; renderCart(); return toast('Cupom inválido ou desativado.'); }
+      appliedCoupon = found; renderCart(); toast(`Cupom ${found.code} aplicado com sucesso.`);
+    }
+    function cartItems(){ return enrichedProducts().filter(p => cart.includes(p.id)); }
+    function cartTotals(){
+      const subtotal = cartItems().reduce((acc, item) => acc + item.finalPrice, 0);
+      const cup = appliedCoupon?.active ? subtotal * (Number(appliedCoupon.percent || 0)/100) : 0;
+      return { subtotal, cup, total: Math.max(0, subtotal - cup) };
+    }
+    function renderCart(){
+      const list = document.getElementById('cartList');
+      const items = cartItems();
+      if(!items.length) list.innerHTML = '<div class="empty">Seu carrinho está vazio.</div>';
+      else list.innerHTML = items.map(item => `
+        <div class="cartItem">
+          <img src="${item.image}" alt="${item.name}">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:20px;font-weight:900">${item.name}</div>
+            <div class="muted">${money(item.finalPrice)}</div>
+          </div>
+          <button class="removeBtn" onclick="removeFromCart('${item.id}')">✕</button>
+        </div>`).join('');
+      const totals = cartTotals();
+      document.getElementById('subtotalValue').textContent = money(totals.subtotal);
+      document.getElementById('couponValue').textContent = '- ' + money(totals.cup);
+      document.getElementById('totalValue').textContent = money(totals.total);
+      document.getElementById('appliedCouponInfo').textContent = appliedCoupon ? `Cupom ativo: ${appliedCoupon.code} (-${appliedCoupon.percent}%)` : '';
+      document.getElementById('checkoutBtn').disabled = items.length === 0;
+    }
+
+    function proceedCheckout(){
+      const user = getCurrentUser();
+      if(!user){ openModal('authModal'); return toast('Entre na sua conta para continuar a compra.'); }
+      if(!cart.length) return toast('Seu carrinho está vazio. Adicione algo para prosseguir.');
+      if(!document.getElementById('termsCheck').checked) return toast('Você precisa aceitar os termos de compra para continuar.');
+      const items = cartItems();
+      const totals = cartTotals();
+      const order = {
+        id: `NP-${String(Date.now()).slice(-8)}`,
+        userEmail: user.email,
+        userNick: user.nick,
+        items: items.map(i => i.name),
+        total: totals.total,
+        status: 'Processando',
+        createdAt: new Date().toLocaleString('pt-BR')
+      };
+      orders.unshift(order);
+      settings.products = settings.products.map(p => cart.includes(p.id) ? {...p, stock: Math.max(0, Number(p.stock)-1)} : p);
+      cart = [];
+      appliedCoupon = null;
+      document.getElementById('couponInput').value = '';
+      document.getElementById('termsCheck').checked = false;
+      saveAll(); renderAll(); closeModal('cartModal'); startPayment(order.id); openModal('paymentModal');
+    }
+
+    function startPayment(orderId){
+      paymentSeconds = 80;
+      clearInterval(paymentInterval);
+      document.getElementById('paymentStatus').textContent = 'Processando';
+      document.getElementById('paymentStatus').style.color = '#fde047';
+      document.getElementById('paymentTimer').textContent = remaining(paymentSeconds);
+      paymentInterval = setInterval(() => {
+        paymentSeconds -= 1;
+        document.getElementById('paymentTimer').textContent = remaining(Math.max(paymentSeconds,0));
+        if(paymentSeconds <= 0){
+          clearInterval(paymentInterval);
+          document.getElementById('paymentStatus').textContent = 'CONFIRMADO';
+          document.getElementById('paymentStatus').style.color = '#4ade80';
+          const order = orders.find(o => o.id === orderId);
+          if(order) order.status = 'Confirmado';
+          saveAll(); renderOrders(); renderStats();
+        }
+      }, 1000);
+    }
+
+    function finishPayment(){ closeModal('paymentModal'); openModal('ordersModal'); renderOrders(); }
+    function copyPix(){ navigator.clipboard.writeText(PIX_KEY); toast('Chave Pix copiada.'); }
+
+    function renderOrders(){
+      const user = getCurrentUser();
+      const processingEl = document.getElementById('processingOrders');
+      const confirmedEl = document.getElementById('confirmedOrders');
+      if(!user){
+        processingEl.innerHTML = '<div class="empty">Entre na sua conta para ver seus pedidos.</div>';
+        confirmedEl.innerHTML = '<div class="empty">Entre na sua conta para ver seus pedidos.</div>';
+        return;
+      }
+      const mine = orders.filter(o => o.userEmail === user.email);
+      const processing = mine.filter(o => o.status === 'Processando');
+      const confirmed = mine.filter(o => o.status === 'Confirmado');
+      processingEl.innerHTML = processing.length ? processing.map(order => `
+        <div class="order" style="background:rgba(234,179,8,.12);border-color:rgba(234,179,8,.22)">
+          <div class="between"><div><div style="font-size:20px;font-weight:900">${order.id}</div><div class="muted">${order.items.join(', ')}</div></div><span class="badge yellow">${order.status}</span></div>
+          <div class="tiny muted" style="margin-top:10px">Criado em: ${order.createdAt}</div>
+          <div style="margin-top:6px;font-weight:900">Total: ${money(order.total)}</div>
+        </div>`).join('') : '<div class="empty">Nenhum pedido processando.</div>';
+      confirmedEl.innerHTML = confirmed.length ? confirmed.map(order => `
+        <div class="order" style="background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.22)">
+          <div class="between"><div><div style="font-size:20px;font-weight:900">${order.id}</div><div class="muted">${order.items.join(', ')}</div></div><span class="badge green">${order.status}</span></div>
+          <div class="tiny muted" style="margin-top:10px">Criado em: ${order.createdAt}</div>
+          <div style="margin-top:6px;font-weight:900">Total: ${money(order.total)}</div>
+        </div>`).join('') : '<div class="empty">Nenhum pedido confirmado.</div>';
+    }
+
+    function handleRegister(){
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value.trim();
+      const nick = document.getElementById('authNick').value.trim();
+      const avatar = document.getElementById('authAvatar').value.trim();
+      if(!email || !password || !nick) return toast('Preencha nick, Gmail e senha para criar sua conta.');
+      if(users.some(u => u.email === email)) return toast('Essa conta já existe. Tenta entrar nela.');
+      users.push({ email, password, nick, avatar });
+      session = { email };
+      saveAll(); clearAuthFields(); renderAll(); closeModal('authModal'); toast(`Conta criada com sucesso. Bem-vindo(a), ${nick}.`);
+    }
+    function handleLogin(){
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const password = document.getElementById('authPassword').value.trim();
+      const found = users.find(u => u.email === email && u.password === password);
+      if(!found) return toast('Login inválido. Confere o Gmail e a senha.');
+      session = { email: found.email }; saveAll(); clearAuthFields(); renderAll(); closeModal('authModal'); toast(`Login realizado. Bora pra loja, ${found.nick}.`);
+    }
+    function clearAuthFields(){ ['authNick','authEmail','authPassword','authAvatar'].forEach(id => document.getElementById(id).value = ''); }
+    function logout(){ session = null; saveAll(); renderAll(); toast('Você saiu da sua conta.'); }
+
+    function renderAdmin(){
+      const body = document.getElementById('adminBody');
+      const user = getCurrentUser();
+      if(!user){ body.innerHTML = '<div class="warning">Faça login para acessar o painel. Sem login, sem permissão.</div>'; return; }
+      if(!isAdmin()){ body.innerHTML = '<div class="warning">Sua conta não tem permissão de administrador.</div>'; return; }
+      body.innerHTML = `
+        <div class="grid2" style="align-items:start">
+          <div class="stack">
+            <div class="panel">
+              <h4 style="margin:0 0 14px">Produtos, estoque, preço e descontos</h4>
+              <div class="stack">
+                ${settings.products.map(p => `
+                  <div class="productAdmin">
+                    <div style="font-weight:900;font-size:18px">${p.name}</div>
+                    <div class="tiny muted" style="margin-bottom:10px">ID: ${p.id}</div>
+                    <div class="grid3">
+                      <div class="field"><label>Preço</label><input class="input" type="number" value="${p.price}" oninput="updateProduct('${p.id}','price',this.value)"></div>
+                      <div class="field"><label>Estoque</label><input class="input" type="number" value="${p.stock}" oninput="updateProduct('${p.id}','stock',this.value)"></div>
+                      <div class="field"><label>Desconto %</label><input class="input" type="number" value="${settings.discounts?.[p.id] || 0}" oninput="updateDiscount('${p.id}',this.value)"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="panel">
+              <h4 style="margin:0 0 14px">Super promoção</h4>
+              <div class="grid3">
+                <div class="panel" style="padding:14px">
+                  <div class="muted">Ativar / desativar</div>
+                  <div class="row" style="margin-top:10px"><div class="switch ${settings.superPromo.active ? 'on':''}" onclick="togglePromo(this)"><i></i></div><span>${settings.superPromo.active ? 'Ativa':'Desativada'}</span></div>
+                </div>
+                <div class="panel" style="padding:14px"><div class="field"><label>Desconto global %</label><input class="input" type="number" value="${settings.superPromo.percentOff}" oninput="updatePromo('percentOff',this.value)"></div></div>
+                <div class="panel" style="padding:14px"><div class="field"><label>Tempo final</label><input class="input" type="datetime-local" value="${settings.superPromo.endsAt || ''}" onchange="updatePromo('endsAt',this.value)"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="panel">
+              <h4 style="margin:0 0 14px">Cupons</h4>
+              <div class="stack">
+                <input id="newCouponCode" class="input" placeholder="Código do cupom">
+                <input id="newCouponPercent" class="input" type="number" value="10" placeholder="Desconto %">
+                <label class="row"><input id="newCouponActive" type="checkbox" checked> <span>Cupom ativo</span></label>
+                <button class="btn violet" style="justify-content:center" onclick="saveCoupon()">Salvar cupom</button>
+              </div>
+              <div class="stack" style="margin-top:14px">
+                ${coupons.map(c => `
+                  <div class="coupon between">
+                    <div><div style="font-weight:900">${c.code}</div><div class="tiny muted">${c.percent}% de desconto</div></div>
+                    <button class="btn ${c.active ? 'green':'warn'}" onclick="toggleCoupon('${c.code}')">${c.active ? 'Ativo':'Inativo'}</button>
+                  </div>`).join('')}
+              </div>
+            </div>
+            <div class="panel">
+              <h4 style="margin:0 0 14px">Administradores</h4>
+              <div class="stack">
+                <input id="newAdminMail" class="input" placeholder="Gmail do novo admin">
+                <button class="btn blue" style="justify-content:center" onclick="addAdmin()">Adicionar admin</button>
+              </div>
+              <div class="stack" style="margin-top:14px">
+                ${settings.admins.map(a => `<div class="adminmail">${a}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+    function updateProduct(id, field, value){ settings.products = settings.products.map(p => p.id === id ? {...p, [field]: Number(value)} : p); saveAll(); renderAll(); }
+    function updateDiscount(id, value){ settings.discounts[id] = Number(value || 0); saveAll(); renderAll(); }
+    function togglePromo(el){ settings.superPromo.active = !settings.superPromo.active; saveAll(); renderAll(); renderAdmin(); }
+    function updatePromo(field, value){ settings.superPromo[field] = field === 'percentOff' ? Number(value || 0) : value; saveAll(); renderAll(); }
+    function saveCoupon(){
+      const code = document.getElementById('newCouponCode').value.trim().toUpperCase();
+      const percent = Number(document.getElementById('newCouponPercent').value || 0);
+      const active = document.getElementById('newCouponActive').checked;
+      if(!code) return toast('Digite um nome para o cupom.');
+      const idx = coupons.findIndex(c => c.code === code);
+      if(idx >= 0) coupons[idx] = { code, percent, active }; else coupons.push({ code, percent, active });
+      saveAll(); renderAll(); renderAdmin(); toast('Cupom salvo com sucesso.');
+    }
+    function toggleCoupon(code){ coupons = coupons.map(c => c.code === code ? {...c, active: !c.active} : c); saveAll(); renderAll(); renderAdmin(); }
+    function addAdmin(){
+      const email = document.getElementById('newAdminMail').value.trim().toLowerCase();
+      if(!email) return toast('Digite o Gmail do admin.');
+      if(!settings.admins.includes(email)) settings.admins.push(email);
+      saveAll(); renderAll(); renderAdmin(); toast('Novo admin adicionado com sucesso.');
+    }
+
+    function renderAll(){ renderPromo(); renderAuthArea(); renderStats(); renderProducts(); renderCart(); renderOrders(); }
+    renderAll();
+    setInterval(() => { renderPromo(); }, 1000);
+
+    document.querySelectorAll('.overlay').forEach(el => el.addEventListener('click', e => { if(e.target === el) el.classList.remove('show'); }));
+  </script>
+</body>
+</html>
